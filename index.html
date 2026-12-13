@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>アセスメント支援 Ver.2.10 試作</title>
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>アセスメント支援 Ver.2.11 試作</title>
 <style>*{box-sizing:border-box}body{margin:auto;max-width:810px;background:#f2f6f4;color:#243b34;font:16px/1.55 system-ui;padding:12px}h1{font-size:23px;margin:6px 0}small{font-size:14px;color:#53685e}section,details,header{background:white;border:1px solid #d6e2dc;border-radius:14px;margin:10px 0;padding:14px}header{position:sticky;top:0;box-shadow:0 4px 14px #163e3012;z-index:2;padding:9px}button,input,textarea,select{font:inherit;border:1px solid #aabfb6;background:white;color:#245745;border-radius:9px;padding:9px;min-height:44px;max-width:100%}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#126449}button:active,.on,#save{background:#17664e;color:white}textarea{width:100%;display:block;margin-top:8px}summary{padding:9px 0}summary span{float:right;color:#94601c;font-size:14px}article{border-top:1px solid #dde7df;padding:14px 0}article button{margin:4px 4px 0 0}nav{display:flex;gap:6px;flex-wrap:wrap}nav>*{flex:auto}#msg{font-size:14px;overflow-wrap:anywhere;color:#864516}details{scroll-margin-top:190px}label{display:block;margin:6px 0}b{display:block}progress{width:100%;accent-color:#17664e}</style>
-<h1>アセスメント支援 <small>Ver.2.10　試作</small></h1>
+<h1>アセスメント支援 <small>Ver.2.11　試作</small></h1>
 <style>header{top:0}article{scroll-margin-top:185px}h2{font-size:19px;margin:0}fieldset{border:0;margin:14px 0;padding:0;min-width:0}legend{color:#34594f}fieldset label{display:inline-block;margin:3px 4px 3px 0}fieldset input{position:absolute;opacity:0;min-height:0;width:1px}fieldset span{display:block;border:1px solid #aabfb6;border-radius:10px;padding:10px;cursor:pointer}input:checked+span{background:#17664e;color:white}input:focus-visible+span{outline:3px solid #dc9720}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}.pair input,.pair select{width:100%}summary span{font-size:13px}summary{overflow:auto}article b{color:#145c4b;font-size:18px}#first{border-top:0;padding:0}#first fieldset{margin:4px 0}#first span{font-weight:bold}textarea{min-height:62px}#msg{margin:4px}#count{margin-top:8px}article>label{margin-top:14px}small{display:block}#save{flex:2}button{font-size:15px}details{scroll-margin-top:195px}</style>
 <style>
 @media screen{
@@ -570,8 +570,77 @@ function makeDrawing(n,title){
  const v=hull[(j+1)%hull.length]
  return cross(u,v,[o.x,o.y+5])>=-28*Math.hypot(v[0]-u[0],v[1]-u[1])
  }))
- if(overlap&&screen)familyInfo.textContent+='　別の人と重なるため個別に囲んでいます。位置を離すと一つにまとまります。'
- for(const h of overlap?members.map(o=>outline([o])):[hull]){
+ // 人物の間を通る経路を求め、つながった領域の外周だけをたどる
+ function wrapFamily(radius){
+ const W=181,H=111,N=W*H,step=[1,W,-1,-W]
+ const id=o=>Math.round((o.y+8)/4)*W+Math.round(o.x/4)
+ const blocked=new Uint8Array(N),mask=new Uint8Array(N),tree=new Set([id(members[0])])
+ const outside=people.filter(o=>!o.house)
+ function disk(i,r,paint){
+ const cx=i%W,cy=Math.floor(i/W)
+ for(let y=Math.max(1,cy-r);y<=Math.min(H-2,cy+r);y++)
+ for(let x=Math.max(1,cx-r);x<=Math.min(W-2,cx+r);x++)
+ if((x-cx)**2+(y-cy)**2<=r*r)paint(y*W+x)
+ }
+ for(let i=0;i<N;i++)if(i%W===0||i%W===W-1||i<W||i>=N-W)blocked[i]=1
+ for(const o of outside)disk(id(o),10+radius,j=>blocked[j]=1)
+ const todo=new Set(members.slice(1).map(id))
+ for(const o of members)if(blocked[id(o)])return
+ while(todo.size){
+ const prev=new Int32Array(N),queue=Array.from(tree)
+ for(const j of queue)prev[j]=-1
+ let end=0
+ for(let k=0;k<queue.length;k++){
+ const j=queue[k]
+ if(todo.has(j)){end=j;break}
+ for(const d of step)if(!blocked[j+d]&&!prev[j+d]){prev[j+d]=j;queue.push(j+d)}
+ }
+ if(!end)return
+ todo.delete(end)
+ for(let i=end;i>0;i=prev[i])tree.add(i)
+ }
+ for(const i of tree)disk(i,radius,j=>mask[j]=1)
+ for(const o of members)disk(id(o),12,j=>mask[j]=1)
+ for(const o of outside)disk(id(o),10,j=>mask[j]=0)
+ const edge=new Map()
+ for(let i=0;i<N;i++)if(mask[i]){
+ if(!mask[i-W])edge.set(i,i+1)
+ if(!mask[i+1])edge.set(i+1,i+1+W)
+ if(!mask[i+W])edge.set(i+W+1,i+W)
+ if(!mask[i-1])edge.set(i+W,i)
+ }
+ const start=edge.keys().next().value,pts=[]
+ let j=start
+ do{
+ if(j===undefined||pts.length>edge.size)return
+ pts.push([Math.min(716,(j%W)*4),Math.min(436,Math.floor(j/W)*4)])
+ j=edge.get(j)
+ }while(j!==start)
+ let curve=pts
+ for(let pass=0;pass<3;pass++)curve=curve.map((p,i)=>{
+ const avg=[0,0]
+ for(let k=-4;k<=4;k++){const q=curve[(i+k+curve.length)%curve.length];avg[0]+=q[0]/9;avg[1]+=q[1]/9}
+ return avg
+ })
+ function inside(x,y){
+ let hit=false
+ for(let i=0;i<curve.length;i++){
+ const [u,v]=curve[i],[w,z]=curve[(i+1)%curve.length]
+ if((v>y)!==(z>y)&&x<(w-u)*(y-v)/(z-v)+u)hit=!hit
+ }
+ return hit
+ }
+ for(const o of people)for(const [dx,dy] of [[0,0],[22,0],[-22,0],[0,-22],[0,36]])
+ if(inside(o.x+dx,o.y+dy)!==!!o.house)return
+ return curve.map(p=>p.map(v=>Math.round(v*10)/10))
+ }
+ const boundary=overlap?(wrapFamily(8)||wrapFamily(5)||wrapFamily(3)):hull
+ if(!boundary){
+ const msg='同居の囲みを描けません。人物の間隔を少し広げてください。'
+ if(screen)familyInfo.textContent+='　'+msg
+ else el('text',{x:10,y:22,fill:'#8d3315','font-size':15},null).textContent=msg
+ }
+ for(const h of boundary?[boundary]:[]){
  el('polygon',{points:h.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#006954','stroke-width':3,'stroke-dasharray':'0.4 8','stroke-linecap':'round','pointer-events':'none',class:'household'})
  }
  }
