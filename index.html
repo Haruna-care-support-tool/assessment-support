@@ -1,6 +1,6 @@
-<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>アセスメント支援 Ver.2.4 試作</title>
+<!doctype html><html lang="ja"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>アセスメント支援 Ver.2.5 試作</title>
 <style>*{box-sizing:border-box}body{margin:auto;max-width:810px;background:#f2f6f4;color:#243b34;font:16px/1.55 system-ui;padding:12px}h1{font-size:23px;margin:6px 0}small{font-size:14px;color:#53685e}section,details,header{background:white;border:1px solid #d6e2dc;border-radius:14px;margin:10px 0;padding:14px}header{position:sticky;top:0;box-shadow:0 4px 14px #163e3012;z-index:2;padding:9px}button,input,textarea,select{font:inherit;border:1px solid #aabfb6;background:white;color:#245745;border-radius:9px;padding:9px;min-height:44px;max-width:100%}button,summary{cursor:pointer;font-weight:600}button:hover{border-color:#126449}button:active,.on,#save{background:#17664e;color:white}textarea{width:100%;display:block;margin-top:8px}summary{padding:9px 0}summary span{float:right;color:#94601c;font-size:14px}article{border-top:1px solid #dde7df;padding:14px 0}article button{margin:4px 4px 0 0}nav{display:flex;gap:6px;flex-wrap:wrap}nav>*{flex:auto}#msg{font-size:14px;overflow-wrap:anywhere;color:#864516}details{scroll-margin-top:190px}label{display:block;margin:6px 0}b{display:block}progress{width:100%;accent-color:#17664e}</style>
-<h1>アセスメント支援 <small>Ver.2.4　試作</small></h1>
+<h1>アセスメント支援 <small>Ver.2.5　試作</small></h1>
 <style>header{top:0}article{scroll-margin-top:185px}h2{font-size:19px;margin:0}fieldset{border:0;margin:14px 0;padding:0;min-width:0}legend{color:#34594f}fieldset label{display:inline-block;margin:3px 4px 3px 0}fieldset input{position:absolute;opacity:0;min-height:0;width:1px}fieldset span{display:block;border:1px solid #aabfb6;border-radius:10px;padding:10px;cursor:pointer}input:checked+span{background:#17664e;color:white}input:focus-visible+span{outline:3px solid #dc9720}.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}.pair input,.pair select{width:100%}summary span{font-size:13px}summary{overflow:auto}article b{color:#145c4b;font-size:18px}#first{border-top:0;padding:0}#first fieldset{margin:4px 0}#first span{font-weight:bold}textarea{min-height:62px}#msg{margin:4px}#count{margin-top:8px}article>label{margin-top:14px}small{display:block}#save{flex:2}button{font-size:15px}details{scroll-margin-top:195px}</style>
 <style>
 @media screen{
@@ -24,11 +24,11 @@
 .sheet small{margin:1mm 0 2mm}.sheet h2{margin-bottom:2mm}
 .sheet .analysis td{height:23mm}.sheet .analysis tr:last-child td{height:37mm}
 @media print{.sheet table{font-size:9.5pt}.sheet th{print-color-adjust:exact;-webkit-print-color-adjust:exact}.sheet td,.sheet th{padding:.48mm 1.3mm;line-height:1.29}.sheet table{margin-bottom:1.3mm}}
-</style><dialog id="report" style="width:min(760px,96%);border:1px solid #aacabb;border-radius:16px;color:inherit"><button style="float:right" id="back">閉じる</button><h2>保存ファイルの確認</h2><p id="info"></p><div id="result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto"></div><button id="load" class="on">続きから入力</button></dialog><small>試用は架空の情報でお願いします。書類は「印刷・PDF」、次回用のデータは「入力内容を保存」。更新時は「保存したデータを開く」から引き継げます。</small>
+@media print{#paper>section{display:none!important}}</style><dialog id="report" style="width:min(760px,96%);border:1px solid #aacabb;border-radius:16px;color:inherit"><button style="float:right" id="back">閉じる</button><h2>保存ファイルの確認</h2><p id="info"></p><div id="result" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto"></div><button id="load" class="on">続きから入力</button></dialog><small>試用は架空の情報でお願いします。書類は「印刷・PDF」、次回用のデータは「入力内容を保存」。更新時は「保存したデータを開く」から引き継げます。</small>
 <section><article id=first><h2>今回はどのアセスメントですか？</h2></article>
 <div class=pair><label>実施日<input id=day type=date></label><label>管理番号（空欄なら自動発行）<input id=code placeholder="例 A01・氏名不可" maxlength=24></label></div>
 <small>前回の続きは「保存したデータを開く」から。</small></section>
-<noscript>この画面では保存できません。HTMLをダウンロードし、ブラウザで開いてください。</noscript><header><nav><button id=open>保存したデータを開く</button><button id=save>入力内容を保存</button><button id=preview>印刷・PDF</button><button id=reset>新しく入力する</button></nav><div id=msg role=status>途中でも保存できます。自動保存はありません。</div>
+<noscript>この画面では保存できません。HTMLをダウンロードし、ブラウザで開いてください。</noscript><header><nav><button id=open>保存したデータを開く</button><button id=save>入力内容を保存</button><button id=preview>印刷・PDF</button><button id=plan>ケアプラン原案</button><button id=reset>新しく入力する</button></nav><div id=msg role=status>途中でも保存できます。自動保存はありません。</div>
 <nav><select id=jump aria-label=領域移動><option value="">領域へ移動</option></select><button id=filter>未入力・後で確認</button></nav></header>
 <input hidden type=file id=file accept=".json,application/json">
 <details><summary>保存先と、続きから開く方法</summary>① 管理番号は空欄でも保存できます。氏名や被保険者番号は使わないでください。<br>②「入力内容を保存」を押します。保存場所を聞かれたら、使いたいフォルダを選んで「保存」を押します。聞かれなかった場合は「ダウンロード」を確認してください。<br>③「保存したデータを開く」で保存したファイルを選び、内容を確認して「続きから入力」を押します。更新や変更申請では専用の引き継ぎボタンを押します。引き継ぎ後の保存は別のファイルをダウンロードします。<br>別の端末で使う場合は、許可されたGoogleドライブに保存してください。自動同期・暗号化はありません。</details>
@@ -186,8 +186,8 @@ const items=[...itemsBox.querySelectorAll('input')]
 fields.push(...items)
 blank.push(...items.map(()=>false))
 services.addEventListener('input',()=>{if(!aids.c.checked)items.forEach(c=>c.checked=false)})
-function update(keep=false){itemsBox.hidden=!aids.c.checked;sync();let total=0,later=0
-for(let {p,n,flag} of rows){let filled=[...(n===1?[personName,tel,address]:[]),...p.querySelectorAll('input,textarea,select'),...(n===9?$('first').querySelectorAll('input'):[])].some(e=>e!==flag&&String(read(e)||'').trim());total+=filled;later+=flag.checked;if(!keep)p.hidden=filtered&&filled&&!flag.checked;p.dataset.filled=+filled}
+function update(keep=false){calcAge();itemsBox.hidden=!aids.c.checked;sync();let total=0,later=0
+for(let {p,n,flag} of rows){let filled=[...(n===1?[personName,tel,address,birth,sex]:[]),...p.querySelectorAll('input,textarea,select'),...(n===9?$('first').querySelectorAll('input'):[])].some(e=>e!==flag&&String(read(e)||'').trim());total+=filled;later+=flag.checked;if(!keep)p.hidden=filtered&&filled&&!flag.checked;p.dataset.filled=+filled}
 for(let d of document.querySelectorAll('main details')){let a=[...d.querySelectorAll('article')];d.hidden=filtered&&(d.id==='g10'||a.every(p=>p.hidden));if(d.id!=='g10')d.querySelector('span').textContent=a.filter(p=>+p.dataset.filled).length+' / '+a.length}
 $('count').textContent='入力あり '+total+' / 23　未入力 '+(23-total)+'　後で確認 '+later;document.querySelector('progress').value=total;$('filter').textContent=filtered?'全項目に戻る':'未入力・後で確認'}
 function changed(){dirty=true;$('msg').textContent=($('code').value||'番号未設定')+' ｜ 未保存の変更あり';update(true)}
@@ -210,7 +210,7 @@ const name='assessment_'+v+'_'+($('day').value||'undated')+'_'+Date.now()+'.json
 let [,start,end]=document.querySelectorAll('#q7 input[type=date]')
 let note=end.value&&start.value>end.value?'【要確認】認定の終了日が開始日より前です。':''
 try{
-const f=new Blob([JSON.stringify({type:'assessment-v2.2',data,extra})],{type:'application/json'})
+const f=new Blob([JSON.stringify({type:'assessment-v2.5',data,extra})],{type:'application/json'})
 let h
 if(!sourceDay.value&&typeof window.showSaveFilePicker==='function'){
  try{h=await window.showSaveFilePicker({suggestedName:name})}
@@ -236,7 +236,7 @@ renew.hidden=change.hidden=go.hidden=true;result.textContent='';info.textContent
 if(!f.size){info.textContent+=' ｜ 0バイトです。このファイルにデータはありません。別の保存ファイルを選んでください。';return}
 try{
 let {type,data:a,extra=['','','','']}=JSON.parse(await f.text())
-if(!Array.isArray(extra)||extra.length!==(type==="assessment-v2.2"?extras.length:4)||extra.some(x=>typeof x!=="string")||!Array.isArray(a))throw Error()
+if(!Array.isArray(extra)||extra.length!==(type==="assessment-v2.5"?extras.length:type==="assessment-v2.2"?22:4)||extra.some(x=>typeof x!=="string")||!Array.isArray(a))throw Error()
 while(extra.length<extras.length)extra.push('')
 if(type==='assessment-v1.0'){
 const schema=[["INPUT", "code", "管理番号（氏名・被保険者番号不可）"], ["INPUT", "day", "実施日　"], ["BUTTON", "1　基本情報", ["", "独居"]], ["BUTTON", "1　基本情報", ["", "夫婦世帯"]], ["BUTTON", "1　基本情報", ["", "家族同居"]], ["BUTTON", "1　基本情報", ["", "その他"]], ["TEXTAREA", "1　基本情報", "受付日・経路・担当・面談者・場所"], ["SELECT", "1　基本情報", "確認状況　"], ["BUTTON", "9　実施理由", ["理由", "初回"]], ["BUTTON", "9　実施理由", ["理由", "更新"]], ["BUTTON", "9　実施理由", ["理由", "区分変更"]], ["BUTTON", "9　実施理由", ["理由", "退院"]], ["BUTTON", "9　実施理由", ["理由", "その他"]], ["TEXTAREA", "9　実施理由", "きっかけ・前回からの変化"], ["SELECT", "9　実施理由", "確認状況　"], ["BUTTON", "7　認定情報", ["区分", "事業対象者"]], ["BUTTON", "7　認定情報", ["区分", "要支援1"]], ["BUTTON", "7　認定情報", ["区分", "要支援2"]], ["BUTTON", "7　認定情報", ["区分", "要介護1"]], ["BUTTON", "7　認定情報", ["区分", "要介護2"]], ["BUTTON", "7　認定情報", ["区分", "要介護3"]], ["BUTTON", "7　認定情報", ["区分", "要介護4"]], ["BUTTON", "7　認定情報", ["区分", "要介護5"]], ["BUTTON", "7　認定情報", ["区分", "申請中"]], ["TEXTAREA", "7　認定情報", "認定日・有効期間・申請状況"], ["SELECT", "7　認定情報", "確認状況　"], ["BUTTON", "3　社会保障", ["", "医療保険"]], ["BUTTON", "3　社会保障", ["", "障害者手帳"]], ["BUTTON", "3　社会保障", ["", "年金"]], ["BUTTON", "3　社会保障", ["", "生活保護"]], ["BUTTON", "3　社会保障", ["", "その他"]], ["TEXTAREA", "3　社会保障", "利用制度・負担割合・申請状況"], ["SELECT", "3　社会保障", "確認状況　"], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "自立"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "J1"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "J2"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "A1"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "A2"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "B1"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "B2"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "C1"]], ["BUTTON", "5　日常生活自立度（障害）", ["現在の判断", "C2"]], ["TEXTAREA", "5　日常生活自立度（障害）", "認定時・医師の評価と根拠"], ["SELECT", "5　日常生活自立度（障害）", "確認状況　"], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "自立"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "Ⅰ"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "Ⅱa"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "Ⅱb"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "Ⅲa"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "Ⅲb"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "Ⅳ"]], ["BUTTON", "6　日常生活自立度（認知症）", ["現在の判断", "M"]], ["TEXTAREA", "6　日常生活自立度（認知症）", "認定時・医師の評価と根拠"], ["SELECT", "6　日常生活自立度（認知症）", "確認状況　"], ["TEXTAREA", "2　生活歴と現状", "これまでの仕事や役割、今も続けていることは？"], ["SELECT", "2　生活歴と現状", "確認状況　"], ["TEXTAREA", "8　主訴・意向", "本人の言葉／どんな暮らしを続けたいですか？"], ["TEXTAREA", "8　主訴・意向", "家族の言葉・希望"], ["SELECT", "8　主訴・意向", "確認状況　"], ["TEXTAREA", "21　家族等の状況", "続柄・同居・主な支援者・意思決定への関わり・負担"], ["SELECT", "21　家族等の状況", "確認状況　"], ["BUTTON", "4　現在の支援", ["", "訪問"]], ["BUTTON", "4　現在の支援", ["", "通所"]], ["BUTTON", "4　現在の支援", ["", "短期入所"]], ["BUTTON", "4　現在の支援", ["", "福祉用具"]], ["BUTTON", "4　現在の支援", ["", "近隣"]], ["BUTTON", "4　現在の支援", ["", "その他"]], ["TEXTAREA", "4　現在の支援", "誰が何をどのくらい支えていますか？"], ["SELECT", "4　現在の支援", "確認状況　"], ["TEXTAREA", "10　健康状態", "既往・主傷病・症状・身長体重・生活への影響"], ["TEXTAREA", "10　健康状態", "受診頻度・同行・服薬内容と管理方法"], ["SELECT", "10　健康状態", "確認状況　"], ["BUTTON", "11　ADL", ["寝返り", "自立"]], ["BUTTON", "11　ADL", ["寝返り", "見守り"]], ["BUTTON", "11　ADL", ["寝返り", "一部介助"]], ["BUTTON", "11　ADL", ["寝返り", "全介助"]], ["BUTTON", "11　ADL", ["寝返り", "該当なし"]], ["BUTTON", "11　ADL", ["起き上がり", "自立"]], ["BUTTON", "11　ADL", ["起き上がり", "見守り"]], ["BUTTON", "11　ADL", ["起き上がり", "一部介助"]], ["BUTTON", "11　ADL", ["起き上がり", "全介助"]], ["BUTTON", "11　ADL", ["起き上がり", "該当なし"]], ["BUTTON", "11　ADL", ["座位", "自立"]], ["BUTTON", "11　ADL", ["座位", "見守り"]], ["BUTTON", "11　ADL", ["座位", "一部介助"]], ["BUTTON", "11　ADL", ["座位", "全介助"]], ["BUTTON", "11　ADL", ["座位", "該当なし"]], ["BUTTON", "11　ADL", ["立ち上がり", "自立"]], ["BUTTON", "11　ADL", ["立ち上がり", "見守り"]], ["BUTTON", "11　ADL", ["立ち上がり", "一部介助"]], ["BUTTON", "11　ADL", ["立ち上がり", "全介助"]], ["BUTTON", "11　ADL", ["立ち上がり", "該当なし"]], ["BUTTON", "11　ADL", ["立位", "自立"]], ["BUTTON", "11　ADL", ["立位", "見守り"]], ["BUTTON", "11　ADL", ["立位", "一部介助"]], ["BUTTON", "11　ADL", ["立位", "全介助"]], ["BUTTON", "11　ADL", ["立位", "該当なし"]], ["BUTTON", "11　ADL", ["移乗", "自立"]], ["BUTTON", "11　ADL", ["移乗", "見守り"]], ["BUTTON", "11　ADL", ["移乗", "一部介助"]], ["BUTTON", "11　ADL", ["移乗", "全介助"]], ["BUTTON", "11　ADL", ["移乗", "該当なし"]], ["BUTTON", "11　ADL", ["屋内移動", "自立"]], ["BUTTON", "11　ADL", ["屋内移動", "見守り"]], ["BUTTON", "11　ADL", ["屋内移動", "一部介助"]], ["BUTTON", "11　ADL", ["屋内移動", "全介助"]], ["BUTTON", "11　ADL", ["屋内移動", "該当なし"]], ["BUTTON", "11　ADL", ["屋外移動", "自立"]], ["BUTTON", "11　ADL", ["屋外移動", "見守り"]], ["BUTTON", "11　ADL", ["屋外移動", "一部介助"]], ["BUTTON", "11　ADL", ["屋外移動", "全介助"]], ["BUTTON", "11　ADL", ["屋外移動", "該当なし"]], ["BUTTON", "11　ADL", ["階段", "自立"]], ["BUTTON", "11　ADL", ["階段", "見守り"]], ["BUTTON", "11　ADL", ["階段", "一部介助"]], ["BUTTON", "11　ADL", ["階段", "全介助"]], ["BUTTON", "11　ADL", ["階段", "該当なし"]], ["BUTTON", "11　ADL", ["更衣", "自立"]], ["BUTTON", "11　ADL", ["更衣", "見守り"]], ["BUTTON", "11　ADL", ["更衣", "一部介助"]], ["BUTTON", "11　ADL", ["更衣", "全介助"]], ["BUTTON", "11　ADL", ["更衣", "該当なし"]], ["BUTTON", "11　ADL", ["入浴", "自立"]], ["BUTTON", "11　ADL", ["入浴", "見守り"]], ["BUTTON", "11　ADL", ["入浴", "一部介助"]], ["BUTTON", "11　ADL", ["入浴", "全介助"]], ["BUTTON", "11　ADL", ["入浴", "該当なし"]], ["BUTTON", "11　ADL", ["食事", "自立"]], ["BUTTON", "11　ADL", ["食事", "見守り"]], ["BUTTON", "11　ADL", ["食事", "一部介助"]], ["BUTTON", "11　ADL", ["食事", "全介助"]], ["BUTTON", "11　ADL", ["食事", "該当なし"]], ["TEXTAREA", "11　ADL", "できる動作と実際の動作の違い・使用用具・転倒歴"], ["SELECT", "11　ADL", "確認状況　"], ["BUTTON", "12　IADL", ["調理", "自立"]], ["BUTTON", "12　IADL", ["調理", "見守り"]], ["BUTTON", "12　IADL", ["調理", "一部介助"]], ["BUTTON", "12　IADL", ["調理", "全介助"]], ["BUTTON", "12　IADL", ["調理", "該当なし"]], ["BUTTON", "12　IADL", ["掃除", "自立"]], ["BUTTON", "12　IADL", ["掃除", "見守り"]], ["BUTTON", "12　IADL", ["掃除", "一部介助"]], ["BUTTON", "12　IADL", ["掃除", "全介助"]], ["BUTTON", "12　IADL", ["掃除", "該当なし"]], ["BUTTON", "12　IADL", ["洗濯", "自立"]], ["BUTTON", "12　IADL", ["洗濯", "見守り"]], ["BUTTON", "12　IADL", ["洗濯", "一部介助"]], ["BUTTON", "12　IADL", ["洗濯", "全介助"]], ["BUTTON", "12　IADL", ["洗濯", "該当なし"]], ["BUTTON", "12　IADL", ["買物", "自立"]], ["BUTTON", "12　IADL", ["買物", "見守り"]], ["BUTTON", "12　IADL", ["買物", "一部介助"]], ["BUTTON", "12　IADL", ["買物", "全介助"]], ["BUTTON", "12　IADL", ["買物", "該当なし"]], ["BUTTON", "12　IADL", ["服薬管理", "自立"]], ["BUTTON", "12　IADL", ["服薬管理", "見守り"]], ["BUTTON", "12　IADL", ["服薬管理", "一部介助"]], ["BUTTON", "12　IADL", ["服薬管理", "全介助"]], ["BUTTON", "12　IADL", ["服薬管理", "該当なし"]], ["BUTTON", "12　IADL", ["金銭管理", "自立"]], ["BUTTON", "12　IADL", ["金銭管理", "見守り"]], ["BUTTON", "12　IADL", ["金銭管理", "一部介助"]], ["BUTTON", "12　IADL", ["金銭管理", "全介助"]], ["BUTTON", "12　IADL", ["金銭管理", "該当なし"]], ["BUTTON", "12　IADL", ["電話", "自立"]], ["BUTTON", "12　IADL", ["電話", "見守り"]], ["BUTTON", "12　IADL", ["電話", "一部介助"]], ["BUTTON", "12　IADL", ["電話", "全介助"]], ["BUTTON", "12　IADL", ["電話", "該当なし"]], ["BUTTON", "12　IADL", ["交通機関", "自立"]], ["BUTTON", "12　IADL", ["交通機関", "見守り"]], ["BUTTON", "12　IADL", ["交通機関", "一部介助"]], ["BUTTON", "12　IADL", ["交通機関", "全介助"]], ["BUTTON", "12　IADL", ["交通機関", "該当なし"]], ["TEXTAREA", "12　IADL", "誰が補っていますか？本人が工夫していることは？"], ["SELECT", "12　IADL", "確認状況　"], ["BUTTON", "16　排泄", ["排尿", "自立"]], ["BUTTON", "16　排泄", ["排尿", "見守り"]], ["BUTTON", "16　排泄", ["排尿", "一部介助"]], ["BUTTON", "16　排泄", ["排尿", "全介助"]], ["BUTTON", "16　排泄", ["排尿", "該当なし"]], ["BUTTON", "16　排泄", ["排便", "自立"]], ["BUTTON", "16　排泄", ["排便", "見守り"]], ["BUTTON", "16　排泄", ["排便", "一部介助"]], ["BUTTON", "16　排泄", ["排便", "全介助"]], ["BUTTON", "16　排泄", ["排便", "該当なし"]], ["TEXTAREA", "16　排泄", "場所・用具・尿便意・失禁・便秘・夜間の様子"], ["SELECT", "16　排泄", "確認状況　"], ["BUTTON", "17　清潔保持", ["洗身", "自立"]], ["BUTTON", "17　清潔保持", ["洗身", "見守り"]], ["BUTTON", "17　清潔保持", ["洗身", "一部介助"]], ["BUTTON", "17　清潔保持", ["洗身", "全介助"]], ["BUTTON", "17　清潔保持", ["洗身", "該当なし"]], ["BUTTON", "17　清潔保持", ["洗髪", "自立"]], ["BUTTON", "17　清潔保持", ["洗髪", "見守り"]], ["BUTTON", "17　清潔保持", ["洗髪", "一部介助"]], ["BUTTON", "17　清潔保持", ["洗髪", "全介助"]], ["BUTTON", "17　清潔保持", ["洗髪", "該当なし"]], ["BUTTON", "17　清潔保持", ["整容", "自立"]], ["BUTTON", "17　清潔保持", ["整容", "見守り"]], ["BUTTON", "17　清潔保持", ["整容", "一部介助"]], ["BUTTON", "17　清潔保持", ["整容", "全介助"]], ["BUTTON", "17　清潔保持", ["整容", "該当なし"]], ["TEXTAREA", "17　清潔保持", "頻度・皮膚の状態・爪や衣類の手入れ"], ["SELECT", "17　清潔保持", "確認状況　"], ["BUTTON", "18　口腔", ["口腔ケア", "自立"]], ["BUTTON", "18　口腔", ["口腔ケア", "見守り"]], ["BUTTON", "18　口腔", ["口腔ケア", "一部介助"]], ["BUTTON", "18　口腔", ["口腔ケア", "全介助"]], ["BUTTON", "18　口腔", ["口腔ケア", "該当なし"]], ["TEXTAREA", "18　口腔", "歯・義歯・痛み・乾燥・受診状況"], ["SELECT", "18　口腔", "確認状況　"], ["BUTTON", "19　食事摂取", ["食形態", "普通"]], ["BUTTON", "19　食事摂取", ["食形態", "軟らかめ"]], ["BUTTON", "19　食事摂取", ["食形態", "刻み"]], ["BUTTON", "19　食事摂取", ["食形態", "ペースト"]], ["BUTTON", "19　食事摂取", ["食形態", "その他"]], ["TEXTAREA", "19　食事摂取", "食形態・量・水分・嚥下・むせ・栄養の変化"], ["SELECT", "19　食事摂取", "確認状況　"], ["BUTTON", "13　認知・判断", ["判断", "自分で可能"]], ["BUTTON", "13　認知・判断", ["判断", "支援が必要"]], ["BUTTON", "13　認知・判断", ["判断", "場面による"]], ["TEXTAREA", "13　認知・判断", "意思決定の場面・困りごとの頻度・有効な対応"], ["SELECT", "13　認知・判断", "確認状況　"], ["BUTTON", "14　理解と表出", ["", "会話"]], ["BUTTON", "14　理解と表出", ["", "筆談"]], ["BUTTON", "14　理解と表出", ["", "身振り"]], ["BUTTON", "14　理解と表出", ["", "補聴器"]], ["BUTTON", "14　理解と表出", ["", "眼鏡"]], ["TEXTAREA", "14　理解と表出", "視力・聴力・理解しやすい伝え方"], ["SELECT", "14　理解と表出", "確認状況　"], ["TEXTAREA", "15　生活リズム", "起床・食事・入浴・就寝・睡眠・週間予定"], ["SELECT", "15　生活リズム", "確認状況　"], ["TEXTAREA", "20　社会との関わり", "趣味・役割・交流相手・外出頻度と希望"], ["SELECT", "20　社会との関わり", "確認状況　"], ["BUTTON", "22　居住環境", ["", "戸建て"]], ["BUTTON", "22　居住環境", ["", "集合住宅"]], ["BUTTON", "22　居住環境", ["", "手すり"]], ["BUTTON", "22　居住環境", ["", "階段"]], ["BUTTON", "22　居住環境", ["", "エレベーター"]], ["TEXTAREA", "22　居住環境", "寝室からトイレまでの動線・段差・設備・改善希望"], ["SELECT", "22　居住環境", "確認状況　"], ["TEXTAREA", "23　その他の留意事項", "権利擁護・経済面・医療上の配慮など"], ["TEXTAREA", "23　その他の留意事項", "災害リスク・電源・備蓄・避難先・安否確認"], ["SELECT", "23　その他の留意事項", "確認状況　"], ["TEXTAREA", "ケアマネによる整理", "本人の強み・活用できる支援"], ["TEXTAREA", "ケアマネによる整理", "確認できた事実と情報源"]]
@@ -265,7 +265,7 @@ if(type==='assessment-v1.6'){
  }
 }
 if(['assessment-v1.6','assessment-v1.7'].includes(type)&&a.length===legacyCount)a.push(...items.map(()=>false))
-if(!['assessment-v1.1','assessment-v1.4','assessment-v1.6','assessment-v1.7','assessment-v1.8','assessment-v2.0','assessment-v2.2'].includes(type)||a.length!==fields.length||!valid(a[idx])||a.some((v,i)=>typeof v!==typeof blank[i]))throw Error()
+if(!['assessment-v1.1','assessment-v1.4','assessment-v1.6','assessment-v1.7','assessment-v1.8','assessment-v2.0','assessment-v2.2','assessment-v2.5'].includes(type)||a.length!==fields.length||!valid(a[idx])||a.some((v,i)=>typeof v!==typeof blank[i]))throw Error()
 const previous=[aids.unit,aids.num].map(el=>{let i=fields.indexOf(el),v=a[i];a[i]='';return v}).join('')
 if(previous){let j=fields.indexOf(oldText);a[j]=[a[j],'旧版の福祉用具の頻度：'+previous].filter(Boolean).join('\n')}
 if(!a[fields.indexOf(aids.c)]&&a.slice(legacyCount).some(Boolean))throw Error()
@@ -286,7 +286,7 @@ go.onclick=()=>{$('report').close();restore(a,'開きました ｜ '+a[idx]+'　
 }catch{info.textContent+=' ｜ このファイルは読み取れません。assessment_ で始まるJSONを選んでください。現在の入力は変更していません。'}}
 const paper=add(document.body,'div');paper.id='paper'
 const toolbar=add(paper,'div');toolbar.id='printbar'
-add(toolbar,'button','入力に戻る').onclick=()=>{includeContacts.checked=false;pages.replaceChildren();document.body.classList.remove('preview');scrollTo(0,positionY)}
+add(toolbar,'button','入力に戻る').onclick=()=>{ai=false;editor.remove();review.value='';privacy.style.display='';printNow.disabled=false;manual.value="";includeContacts.checked=false;pages.replaceChildren();document.body.classList.remove('preview');scrollTo(0,positionY)}
 const printNow=add(toolbar,'button','印刷・PDF保存');printNow.className='on';printNow.onclick=()=>window.print()
 add(toolbar,'small','A4・縦を選択。PDFは送信先で「PDF に保存」を選びます。更新に使うデータは入力画面で別に保存してください。')
 const pages=add(paper,'div')
@@ -319,9 +319,27 @@ family.forEach((f,i)=>{
 const privacy=add(toolbar,'label')
 const includeContacts=add(privacy,'input');includeContacts.type='checkbox';includeContacts.id='includeContacts'
 includeContacts.style='vertical-align:middle;width:22px;min-height:22px;height:22px'
-add(privacy,'span',' 本人・家族の氏名、住所、電話番号を印刷する')
+add(privacy,'span',' 本人・家族の氏名、住所、電話番号、生年月日、医療機関・主治医情報を印刷する')
 add(privacy,'small','チェックを外しても自由記述・管理番号は印刷されます。')
 includeContacts.onchange=printContent
+const birth=contactField(meta,'生年月日','date'),sex=menu(meta,'性別',['男性','女性','その他','回答を希望しない'])
+birth.id='birth';sex.id='sex';sex.style.height='46px'
+const age=add(birth.parentElement,'small');age.id='age'
+sex.parentElement.style.alignSelf='start'
+function calcAge(){
+ const a=birth.value,b=$('day').value
+ let years=null
+ if(a&&b&&birth.valueAsNumber<=$('day').valueAsNumber)years=Number(b.split('-')[0])-Number(a.split('-')[0])-Number(b.slice(-5)<a.slice(-5))
+ age.textContent=years!==null?'実施日時点で満'+years+'歳':a&&b?'生年月日と実施日を確認してください':'生年月日と実施日から満年齢を自動計算'
+ return years
+}
+const clinicBox=document.createElement('div');note(10).before(clinicBox)
+add(clinicBox,'h2','かかりつけの医療機関')
+add(clinicBox,'small','病院の代表番号だけでも登録できます。更新時は担当医や連絡先に変更がないか確認してください。')
+const gridM=add(clinicBox,'div');gridM.className='pair contactGrid'
+const clinic=contactField(gridM,'医療機関名'),clinicTel=contactField(gridM,'医療機関の電話番号','tel'),dept=contactField(gridM,'診療科'),doctor=contactField(gridM,'主治医名（任意）')
+extras.push(birth,sex,clinic,clinicTel,dept,doctor)
+extraLabels.push('生年月日','性別','医療機関名','医療機関の電話番号','診療科','主治医名')
 extras.forEach(e=>e.oninput=changed)
 const extraValues=()=>extras.map(e=>e.value)
 const renew=add($('report'),'button','前回を引き継いで更新')
@@ -334,13 +352,81 @@ function inherit(a,extra,reason){
  if(el===$('day')||el.closest('#q9,#first,#q24'))data[i]=blank[i]
  if(el.closest('#first')&&el.nextSibling.textContent===reason)data[i]=true
  })
- for(const {p,flag,n} of rows)if(n!==9)data[fields.indexOf(flag)]=(n===1&&!!(extra[0]||extra[4]||extra[5]))||(n===21&&extra.slice(6).some(Boolean))||a[fields.indexOf(flag)]||fields.some((el,i)=>p.contains(el)&&el!==flag&&!!a[i])
+ for(const {p,flag,n} of rows)if(n!==9)data[fields.indexOf(flag)]=(n===1&&!!(extra[0]||extra[4]||extra[5]||extra[22]||extra[23]))||(n===21&&extra.slice(6,22).some(Boolean))||(n===10&&extra.slice(24).some(Boolean))||a[fields.indexOf(flag)]||fields.some((el,i)=>p.contains(el)&&el!==flag&&!!a[i])
  $('report').close()
  if(!restore(data,'', [extra[0],'',date,'',...extra.slice(4)]))return
  dirty=true;msg(reason+'の下書き ｜ 前回 '+date+'。実施日を入れ、内容を確かめて「後で確認」を外してください。別名で保存してください。')
  $('day').focus()
 }
-function printContent(){
+let ai=false
+const editor=document.createElement('section'),review=document.createElement('textarea')
+add(editor,'h2','ケアプラン原案 ｜ ① 内容を確認・修正　② チェックしてコピー')
+add(editor,'p','氏名・生年月日・管理番号・連絡先・医療機関の専用欄を除き、年齢は年代にしています。初期表示では自由記述を省いています。本人・家族の希望や病状は下欄に追記するか、自由記述を取り込んでください。')
+const take=add(editor,'button','自由記述も取り込む')
+add(editor,'p','氏名・地名・日付・施設名や、組み合わせで本人が分かる情報を削除してください。自動で完全に匿名化はできません。ここでの編集は原本に影響しません。')
+editor.append(review);review.style='height:42vh;width:100%';review.setAttribute('aria-label','原案用の情報');review.spellcheck=false
+const checkL=add(editor,'label'),checkedAI=add(checkL,'input');checkedAI.type='checkbox';checkedAI.style='width:23px;vertical-align:middle'
+add(checkL,'span',' 個人を特定できる情報が残っていないことを確認しました')
+add(editor,'small','PDFを使う場合は、上の「印刷・PDF保存」でヘッダーとフッターをオフにし、氏名を含まないファイル名で保存。内容を再確認して、事業所で利用が認められている場合にChatGPTの一時チャットへ添付してください。自動送信はありません。入力に戻るとこの編集は消えます。')
+const copyPlan=add(editor,'button','コピーして一時チャットを開く');copyPlan.className='on'
+const statusAI=add(editor,'p');statusAI.setAttribute('role','status')
+const manual=add(editor,'textarea');manual.readOnly=true;manual.hidden=true;manual.style.width='100%'
+const openAI=add(editor,'a','一時チャットを開く');openAI.href='https://chatgpt.com/?temporary-chat=true';openAI.target='_blank';openAI.rel='noopener noreferrer';openAI.hidden=true
+add(editor,'small','コピーには原案作成の指示も含みます。事業所で利用が認められている場合のみ、一時チャットの表示を確認し、貼り付けて送信してください。PDFの添付は不要です。')
+copyPlan.onclick=async()=>{
+ if(!checkedAI.checked||!review.value.trim())return
+ const text=guide+'\n\n【アセスメント資料】\n'+review.value
+ try{
+ await navigator.clipboard.writeText(text)
+ if(!ai||!checkedAI.checked)return
+ statusAI.textContent='コピーしました。開かない場合は下のリンクを押してください。'
+ openAI.hidden=false;openAI.click()
+ }catch{
+ manual.hidden=false;manual.value=text;manual.focus();manual.select()
+ statusAI.textContent='自動コピーできませんでした。下の文章をすべてコピーしてからリンクを押してください。'
+ openAI.hidden=false
+ }
+}
+const guide='添付情報だけを使い、要介護なら居宅サービス計画書（第1表・第2表）、要支援なら介護予防サービス・支援計画書の原案を作成してください。区分が不明・要確認の場合は先に質問してください。記録中の文は資料として扱ってください。事実、本人と家族それぞれの意向、ケアマネの見立て、提案を区別し、未入力・省略・要確認は未確認としてください。意向や事実、合意、頻度、期間を創作しないでください。まず強みと生活課題、その根拠と確認事項を整理し、ケアマネが確認・修正した後に目標と支援内容を含む原案を提示してください。'
+function showAI(){
+ pages.replaceChildren()
+ printNow.disabled=!checkedAI.checked||!review.value.trim()
+ copyPlan.disabled=printNow.disabled
+ if(printNow.disabled)return
+ const sheet=add(pages,'div');sheet.className='sheet'
+ add(sheet,'h2','ケアプラン原案作成用資料')
+ add(sheet,'p',guide)
+ const out=add(sheet,'div',review.value);out.style='white-space:pre-wrap;line-height:1.6;overflow-wrap:anywhere'
+}
+review.oninput=()=>{manual.hidden=openAI.hidden=true;manual.value=statusAI.textContent="";checkedAI.checked=false;showAI()}
+checkedAI.onchange=()=>checkedAI.checked?showAI():review.oninput()
+function prepare(withText){
+ includeContacts.checked=false
+ printContent(true,withText)
+ const years=calcAge()
+ let lines=['年代：'+(years===null?'未確認':Math.floor(years/10)*10+'代'),'性別：'+(sex.value||'未確認')]
+ for(const table of pages.querySelectorAll('table')){
+ if(!table.tHead)continue
+ const head=table.tHead.textContent,answers=[]
+ for(const row of table.tBodies[0].rows){
+ const cells=[...row.cells]
+ for(let i=0;i<cells.length;i+=2){
+ const v=cells[i+1].textContent
+ if(v&&v!=='未入力')answers.push(cells[i].textContent+'：'+v)
+ }
+ }
+ if(answers.length||head.includes('要確認'))lines.push('\n【'+head+'】',...answers)
+ }
+ review.value=lines.join('\n')
+ review.oninput()
+}
+take.onclick=()=>{if(confirm('原案用の編集欄を作り直します。自由記述には個人情報が含まれる場合があります。取り込みますか？'))prepare(true)}
+$('plan').onclick=()=>{
+ positionY=scrollY;ai=true;privacy.style.display='none';toolbar.after(editor)
+ prepare(false);document.body.classList.add('preview');scrollTo(0,0)
+}
+function printContent(build=false,withText=false){
+ if(ai&&build!==true){showAI();return}
  pages.replaceChildren()
  const layout=[['基本情報・生活歴・意向',[9,1,21,2,8,7,3,4,5,6]],['健康・日常生活動作',[10,11,16,17,18,19]],['生活管理・社会参加・住環境',[12,13,14,15,20,22,23]],['課題分析・総合評価',[24]]]
  for(const [i,[title,ids]] of layout.entries()){
@@ -362,7 +448,9 @@ function printContent(){
  const info=table()
  pair(info,'利用者',includeContacts.checked?personName.value:'非表示','管理番号',$('code').value)
  pair(info,'実施日',$('day').value)
+ if(!i)pair(info,'満年齢（実施日）',calcAge()===null?'算出不可':calcAge()+'歳','性別',sex.value)
  if(!i&&includeContacts.checked){
+ pair(info,'生年月日',birth.value)
  pair(info,'本人住所',address.value)
  pair(info,'本人電話番号',tel.value)
  }
@@ -371,6 +459,10 @@ function printContent(){
  const el=$('q'+n),flag=rows.find(r=>r.n===n)?.flag
  const body=table((n===24?'課題分析・総合評価':el.querySelector('b').textContent)+(flag?.checked?'　【要確認】':''))
  if(n===24)body.className='analysis'
+ if(n===10&&includeContacts.checked){
+ pair(body,'医療機関',clinic.value,'電話番号',clinicTel.value)
+ pair(body,'診療科',dept.value,'主治医',doctor.value)
+ }
  let pending
  function flush(){if(pending)pair(body,...pending);pending=null}
  function entry(k,v,wide=false){
@@ -391,6 +483,7 @@ function printContent(){
  if(buf||!continued)emit()
  }
  for(const e of [...(n===9?[$('first')]:[]),el].flatMap(p=>[...p.querySelectorAll('fieldset,textarea,select,input:not([type=checkbox])')])){
+ if(build===true&&(e.type==='date'||e===oldText||e.tagName==='TEXTAREA'&&(!withText||n===1||e===note(21).querySelector('textarea'))))continue
  if(extras.includes(e)&&e!==summary)continue
  if(e===services){
  for(const c of services.querySelectorAll('input:checked')){
