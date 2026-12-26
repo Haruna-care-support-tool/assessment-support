@@ -13,6 +13,8 @@ function recordFiles(button,status,input,identity){
  const isTest=m=>m&&!m.trashed&&m.appProperties?.[marker]==='file'&&m.name.startsWith('TEST_assessment_')&&m.name.endsWith('.json');
  const isFolder=m=>m&&!m.trashed&&m.appProperties?.[marker]==='folder'&&m.mimeType==='application/vnd.google-apps.folder';
  const same=(a,b)=>a.id===b.id&&String(a.version)===String(b.version);
+ // JSON whitespace is not data; compare parsed content without weakening the revision guard.
+ function sameJson(a,b){if(a===b)return true;try{return JSON.stringify(JSON.parse(a))===JSON.stringify(JSON.parse(b));}catch(e){return false;}}
  function sync(){button.textContent=active&&active.key===identity()?'上書き保存':'テストデータを新規保存';}
  function reset(){generation++;active=null;pending=null;sync();}
  function use(handle,name,raw){generation++;active=handle&&isTest(handle.meta)?{meta:handle.meta,raw,key:identity()}:null;pending=null;sync();}
@@ -91,8 +93,9 @@ function recordFiles(button,status,input,identity){
  }
  async function verified(id,folder,raw){
   const m=await checkedMeta(id,folder),saved=await content(id),after=await checkedMeta(id,folder);
-  if(saved!==raw||!same(m,after))throw Error('保存後の内容が一致しません。ファイルを開き直して確認してください。');
-  return after;
+  if(!same(m,after))throw Error('保存確認中にファイルの更新番号が変わりました。ファイルを開き直して確認してください。');
+  if(!sameJson(saved,raw))throw Error('保存後のJSONデータが一致しません。ファイルを開き直して確認してください。');
+  return {meta:after,raw:saved};
  }
  async function save(raw,suggestion,current,note=''){
   if(locked)return;
@@ -110,7 +113,7 @@ function recordFiles(button,status,input,identity){
    if(prev){
     id=prev.meta.id;
     const before=await checkedMeta(id,folder),existing=await content(id),after=await checkedMeta(id,folder);
-    if(!same(before,after)||!same(prev.meta,after)||existing!==prev.raw){show('他の端末で更新された可能性があります。上書きせずに停止しました。入力を残し、最新ファイルを確認してください。');return false;}
+    if(!same(before,after)||!same(prev.meta,after)||!sameJson(existing,prev.raw)){show('他の端末で更新された可能性があります。上書きせずに停止しました。入力を残し、最新ファイルを確認してください。');return false;}
     if(!sameInput()){show('入力が変わったため保存を中止しました。もう一度保存してください。');return false;}
     await req(upload+'/'+encodeURIComponent(id)+query({uploadType:'media',fields}),{method:'PATCH',headers:{'Content-Type':'application/json'},body:raw});
    }else{
@@ -126,7 +129,7 @@ function recordFiles(button,status,input,identity){
     try{existing=await checkedMeta(id,folder);}catch(e){if(e.status!==404)throw e;}
     if(existing){
      const beforeRaw=await content(id);
-     if(beforeRaw!==raw)throw Error('前回の保存結果があります。二重作成を防ぐため、テストファイル一覧から開き直してください。');
+     if(!sameJson(beforeRaw,raw))throw Error('前回の保存結果があります。二重作成を防ぐため、テストファイル一覧から開き直してください。');
     }else{
      const boundary='trial_'+crypto.randomUUID().replaceAll('-','');
      const m={id,name:'TEST_'+suggestion,mimeType:'application/json',parents:[folder],appProperties:{[marker]:'file'}};
@@ -136,8 +139,8 @@ function recordFiles(button,status,input,identity){
    }
    const saved=await verified(id,folder,raw);
    if(!sameInput()){show('ドライブには保存しましたが、保存後に入力が変わっています。画面の内容も改めて確認してください。');return false;}
-   use({meta:saved},saved.name,raw);
-   show(note+'保存しました（読み戻し確認済み）｜ '+saved.name+' ｜ '+new Date(saved.modifiedTime).toLocaleString('ja-JP'));
+   use({meta:saved.meta},saved.meta.name,saved.raw);
+   show(note+'保存しました（読み戻し確認済み）｜ '+saved.meta.name+' ｜ '+new Date(saved.meta.modifiedTime).toLocaleString('ja-JP'));
    return true;
   }catch(e){show(errorText(e)+' 入力画面を閉じず、ファイル一覧で保存結果を確認してください。');return false;}
   finally{busyState(false);sync();}
