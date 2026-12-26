@@ -4,7 +4,7 @@ function recordFiles(button,status,input,identity){
  const api='https://www.googleapis.com/drive/v3/files';
  const upload='https://www.googleapis.com/upload/drive/v3/files';
  const marker='assessmentDriveTrial20261226';
- const fields='id,name,version,modifiedTime,trashed,appProperties,parents,mimeType';
+ const fields='id,name,version,headRevisionId,md5Checksum,modifiedTime,trashed,appProperties,parents,mimeType';
  const el=id=>document.getElementById(id);
  const auth=el('trialConnect'), disconnect=el('trialDisconnect'), authMsg=el('trialAuthStatus'), client=el('trialClient');
  let token='',expires=0,active=null,generation=0,locked=false,pending=null,folderId='';
@@ -12,7 +12,10 @@ function recordFiles(button,status,input,identity){
  const isConnected=()=>!!token&&Date.now()<expires;
  const isTest=m=>m&&!m.trashed&&m.appProperties?.[marker]==='file'&&m.name.startsWith('TEST_assessment_')&&m.name.endsWith('.json');
  const isFolder=m=>m&&!m.trashed&&m.appProperties?.[marker]==='folder'&&m.mimeType==='application/vnd.google-apps.folder';
- const same=(a,b)=>a.id===b.id&&String(a.version)===String(b.version);
+ // Drive version may advance on metadata-only changes. Compare the actual media revision/checksum.
+ const same=(a,b)=>a.id===b.id&&a.name===b.name&&a.modifiedTime===b.modifiedTime&&
+  (a.headRevisionId&&b.headRevisionId?a.headRevisionId===b.headRevisionId&&(!a.md5Checksum||!b.md5Checksum||a.md5Checksum===b.md5Checksum):
+   a.md5Checksum&&b.md5Checksum?a.md5Checksum===b.md5Checksum:String(a.version)===String(b.version));
  // JSON whitespace is not data; compare parsed content without weakening the revision guard.
  function sameJson(a,b){if(a===b)return true;try{return JSON.stringify(JSON.parse(a))===JSON.stringify(JSON.parse(b));}catch(e){return false;}}
  function sync(){button.textContent=active&&active.key===identity()?'上書き保存':'テストデータを新規保存';}
@@ -93,7 +96,7 @@ function recordFiles(button,status,input,identity){
  }
  async function verified(id,folder,raw){
   const m=await checkedMeta(id,folder),saved=await content(id),after=await checkedMeta(id,folder);
-  if(!same(m,after))throw Error('保存確認中にファイルの更新番号が変わりました。ファイルを開き直して確認してください。');
+  if(!same(m,after))throw Error('保存確認中にファイルの内容の更新情報が変わりました。ファイルを開き直して確認してください。');
   if(!sameJson(saved,raw))throw Error('保存後のJSONデータが一致しません。ファイルを開き直して確認してください。');
   return {meta:after,raw:saved};
  }
